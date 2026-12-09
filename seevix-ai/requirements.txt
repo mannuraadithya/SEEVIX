@@ -1,8 +1,11 @@
 fastapi
 uvicorn
 python-multipart
-scikit-learn
+scikit-learn==1.8.0
 pandas
 joblib
 ultralytics
 pillow
+numpy
+torch
+transformers

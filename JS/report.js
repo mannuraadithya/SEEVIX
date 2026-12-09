@@ -16,10 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const STREETLIGHT_AI_URL =
         "http://127.0.0.1:8000/ai/detect-streetlight";
-     const WATERLEAK_AI_URL =
-    "http://127.0.0.1:8000/ai/detect-waterleak";
+
+    const WATERLEAK_AI_URL =
+        "http://127.0.0.1:8000/ai/detect-waterleak";
+
     const GARBAGE_AI_URL =
-    "http://127.0.0.1:8000/ai/detect-garbage";
+        "http://127.0.0.1:8000/ai/detect-garbage";
 
     const BLIP_URL =
         "http://127.0.0.1:8000/ai/caption-image";
@@ -124,8 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!cleanCaption) return;
 
-        // Replace previous AI caption instead of duplicating it
-
         if (lastAICaption && description.value.includes(lastAICaption)) {
 
             description.value = description.value.replace(
@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "SEEVIX AI is analysing your image...";
 
         detectionList.innerHTML = "";
+
         annotatedImage.src = "";
         annotatedImage.classList.add("hidden");
 
@@ -198,9 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
         blipCaptionSection.classList.add("hidden");
 
 
-        // =================================
         // SELECT YOLO MODEL
-        // =================================
 
         const category =
             document.getElementById("category").value.trim().toLowerCase();
@@ -209,33 +208,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (category === "roads" || category === "road") {
 
-            // Pothole detection model
             detectionURL = POTHOLE_AI_URL;
 
         } else if (category === "streetlight") {
-            // Broken streetlight detection model
+
             detectionURL = STREETLIGHT_AI_URL;
 
         } else if (category === "water-leakage") {
-    // Water Leakage detection model
-    detectionURL = WATERLEAK_AI_URL;
 
-} else if (
-    category === "garbage" ||
-    category === "garbage and sanitation"
-) {
-    // Garbage and Sanitation detection model
-    detectionURL = GARBAGE_AI_URL;
-}
+            detectionURL = WATERLEAK_AI_URL;
+
+        } else if (
+            category === "garbage" ||
+            category === "garbage and sanitation"
+        ) {
+
+            detectionURL = GARBAGE_AI_URL;
+        }
 
 
-        // =================================
         // PREPARE AI REQUESTS
-        // =================================
 
         const requests = [];
 
-        // YOLO detection
+        // YOLO DETECTION
 
         if (detectionURL) {
 
@@ -261,17 +257,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } else {
 
-            // No YOLO detector configured for this category
-
             requests.push(
                 Promise.resolve({ skipped: true })
             );
         }
 
 
-        // =================================
-        // BLIP VQA ANALYSIS
-        // =================================
+        // BLIP IMAGE CAPTIONING
 
         const blipFormData = new FormData();
 
@@ -294,13 +286,9 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
 
-        // =================================
-        // WAIT FOR BOTH AI MODELS
-        // =================================
+        // WAIT FOR AI MODELS
 
         const results = await Promise.allSettled(requests);
-
-        // Ignore results from an older image/category scan
 
         if (currentScanId !== imageScanId) return;
 
@@ -310,9 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
         aiResults.classList.remove("hidden");
 
 
-        // =================================
         // YOLO RESULTS
-        // =================================
 
         if (yoloResult.status === "fulfilled") {
 
@@ -344,7 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
 
-                // Display detected objects
+                // DISPLAY DETECTED OBJECTS
 
                 detections.forEach(item => {
 
@@ -378,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
 
-                // Display annotated image
+                // ANNOTATED IMAGE
 
                 if (data.annotated_image) {
 
@@ -399,9 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        // =================================
-        // BLIP VQA RESULTS
-        // =================================
+        // BLIP RESULTS
 
         if (blipResult.status === "fulfilled") {
 
@@ -411,13 +395,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (blipData.caption) {
 
-                // Display BLIP caption in AI Analysis section
-
                 blipCaption.textContent = blipData.caption;
 
                 blipCaptionSection.classList.remove("hidden");
-
-                // Insert caption into complaint description
 
                 insertAICaption(blipData.caption);
 
@@ -508,8 +488,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         reader.readAsDataURL(file);
 
-        // Automatically run YOLO and BLIP
-
         await analyseImage(file);
     });
 
@@ -575,7 +553,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 lucide.createIcons();
             },
 
-
             (error) => {
 
                 let message = "Unable to get your location.";
@@ -605,7 +582,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 lucide.createIcons();
             },
-
 
             {
                 enableHighAccuracy: true,
@@ -651,7 +627,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("longitude").value;
 
 
-        // Validate required fields
+        // VALIDATION
 
         if (!title || !category || !issueDescription || !address) {
 
@@ -661,7 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        // Complaint object
+        // COMPLAINT OBJECT
 
         const complaint = {
 
@@ -691,9 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
 
-        // =================================
         // SEND COMPLAINT TO SPRING BOOT
-        // =================================
 
         try {
 
@@ -709,21 +683,30 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Content-Type": "application/json"
                 },
 
+                // IMPORTANT: SEND LOGIN SESSION COOKIE
+                credentials: "include",
+
                 body: JSON.stringify(complaint)
             });
 
 
+            // READ SERVER RESPONSE
+
+            const responseData = await response.json().catch(() => ({}));
+
             if (!response.ok) {
 
                 throw new Error(
-                    "Server rejected the complaint."
+                    responseData.message ||
+                    responseData.error ||
+                    `Complaint submission failed: HTTP ${response.status}`
                 );
             }
 
-            const savedComplaint = await response.json();
 
+            // SUCCESS
 
-            // Display ticket ID
+            const savedComplaint = responseData;
 
             document.getElementById("ticketId").textContent =
                 savedComplaint.id;
@@ -746,7 +729,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             showToast(
-                "Could not submit complaint. Check whether the backend is running."
+                error.message || "Could not submit complaint."
             );
 
 

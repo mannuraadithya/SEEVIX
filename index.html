@@ -1,461 +1,309 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SEEVIX | Civic Intelligence Platform</title>
+    <title>SEEVIX | Choose Your Portal</title>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #f5f7fc;
+            color: #172033;
+        }
+
+        .navbar {
+            height: 82px;
+            padding: 0 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #2563eb;
+        }
+
+        .logo span {
+            color: #172033;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #64748b;
+        }
+
+        .hero {
+            min-height: calc(100vh - 82px);
+            padding: 65px 20px 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                radial-gradient(circle at 10% 20%, #dbeafe 0, transparent 30%),
+                radial-gradient(circle at 90% 80%, #d1fae5 0, transparent 30%),
+                #f5f7fc;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 9px 18px;
+            border-radius: 30px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(38px, 6vw, 64px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -2.5px;
+            margin-bottom: 20px;
+        }
+
+        h1 span {
+            color: #2563eb;
+        }
+
+        .description {
+            max-width: 650px;
+            margin: 0 auto;
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .choose-title {
+            margin: 55px 0 27px;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .portal-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            padding: 35px;
+            text-align: left;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
+            transition: 0.25s ease;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+            border-color: #93c5fd;
+        }
+
+        .portal-icon {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 18px;
+            background: #eff6ff;
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        .official .portal-icon {
+            background: #ecfdf5;
+        }
+
+        .portal-card h2 {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .portal-card p {
+            min-height: 70px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #64748b;
+        }
+
+        .portal-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 11px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .portal-button:hover {
+            background: #1d4ed8;
+        }
+
+        .official .portal-button {
+            background: #0f766e;
+        }
+
+        .official .portal-button:hover {
+            background: #115e59;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .nav-label {
+                font-size: 9px;
+            }
+
+            .portal-grid {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+            }
+
+            .hero {
+                padding-top: 45px;
+            }
+
+            h1 {
+                letter-spacing: -1.5px;
+            }
+
+            .choose-title {
+                margin-top: 38px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="app-container">
+    <header class="navbar">
+        <div class="logo">SEE<span>VIX</span></div>
+        <div class="nav-label">SMART CIVIC GOVERNANCE</div>
+    </header>
 
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
+    <main class="hero">
+        <div class="content">
 
-            <div class="brand">
-                <div class="brand-icon">S</div>
+            <div class="eyebrow">CIVIC INTELLIGENCE PLATFORM</div>
 
-                <div>
-                    <h2>SEEVIX</h2>
-                    <span>Civic Intelligence</span>
-                </div>
-            </div>
+            <h1>
+                Building Better Cities,<br>
+                <span>Together.</span>
+            </h1>
 
-            <div class="sidebar-label">MAIN MENU</div>
 
-            <nav class="navigation">
+            <h3 class="choose-title">
+                Welcome to SEEVIX. Choose your portal.
+            </h3>
 
-                <a href="index.html" class="nav-link active">
-                    <i data-lucide="layout-dashboard"></i>
-                    <span>Dashboard</span>
-                </a>
+            <div class="portal-grid">
 
-                <a href="report.html" class="nav-link">
-                    <i data-lucide="plus-circle"></i>
-                    <span>Report Issue</span>
-                </a>
+                <!-- CITIZEN PORTAL -->
+                <section class="portal-card">
+                    <div class="portal-icon">👤</div>
 
-                <a href="track.html" class="nav-link">
-                    <i data-lucide="search"></i>
-                    <span>Track Complaint</span>
-                </a>
+                    <h2>Citizen Portal</h2>
 
-                <a href="map.html" class="nav-link">
-                    <i data-lucide="map"></i>
-                    <span>Issues Map</span>
-                </a>
+                    <p>
+                        Report civic problems, submit complaints,
+                        track their progress and stay informed
+                        about resolutions in your community.
+                    </p>
 
-                <div class="sidebar-label">MANAGEMENT</div>
+                    <button
+                        class="portal-button"
+                        onclick="openCitizenPortal()">
+                        Enter Citizen Portal →
+                    </button>
+                </section>
 
-                <a href="#" class="nav-link">
-                    <i data-lucide="brain-circuit"></i>
-                    <span>AI Insights</span>
-                </a>
+                <!-- GOVERNMENT PORTAL -->
+                <section class="portal-card official">
+                    <div class="portal-icon">🏛️</div>
 
-                <a href="complaints.html" class="nav-link">
-                    <i data-lucide="clipboard-list"></i>
-                    <span>All Complaints</span>
-                </a>
+                    <h2>Government Official</h2>
 
-                <a href="#" class="nav-link">
-                    <i data-lucide="chart-no-axes-combined"></i>
-                    <span>Analytics</span>
-                </a>
-                
-            </nav>
+                    <p>
+                        Review citizen complaints, manage
+                        departmental issues, monitor progress
+                        and manage complaint resolutions.
+                    </p>
 
-            <!-- SIDEBAR BOTTOM -->
-            <div class="sidebar-bottom">
-
-                <a href="./about.html" class="nav-link">
-                    <i data-lucide="info"></i>
-                    <span>About SEEVIX</span>
-                </a>
-
-                <div class="user-profile">
-
-                    <div class="avatar">A</div>
-
-                    <div>
-                        <strong>Administrator</strong>
-                        <span>Platform Manager</span>
-                    </div>
-
-                </div>
+                    <button
+                        class="portal-button"
+                        onclick="openOfficialPortal()">
+                        Enter Official Portal →
+                    </button>
+                </section>
 
             </div>
 
-        </aside>
+            <footer>
+                © 2026 SEEVIX · Smarter Governance. Better Communities.
+            </footer>
 
+        </div>
+    </main>
 
-        <!-- MAIN CONTENT -->
-        <main class="main-content">
-
-            <!-- TOP NAVIGATION -->
-            <header class="topbar">
-
-                <div>
-                    <span class="breadcrumb">Workspace / Dashboard</span>
-                    <h2>Dashboard Overview</h2>
-                </div>
-
-                <div class="topbar-actions">
-
-                    <div class="system-status">
-                        <span class="status-dot"></span>
-                        All systems operational
-                    </div>
-
-                    <button class="icon-button" aria-label="Notifications">
-                        <i data-lucide="bell"></i>
-                    </button>
-
-                    <div class="top-avatar">A</div>
-
-                </div>
-
-            </header>
-
-
-            <!-- DASHBOARD CONTENT -->
-            <section class="dashboard-content">
-
-                <!-- WELCOME SECTION -->
-                <div class="welcome-section">
-
-                    <div>
-                        <h1>Good afternoon, Administrator 👋</h1>
-
-                        <p>
-                            Here's what's happening across your civic network today.
-                        </p>
-                    </div>
-
-                    <button class="primary-button" id="reportButton">
-                        <i data-lucide="plus"></i>
-                        Report New Issue
-                    </button>
-
-                </div>
-
-
-                <!-- STATISTICS CARDS -->
-                <div class="stats-grid">
-
-                    <!-- TOTAL COMPLAINTS -->
-                    <div class="stat-card">
-
-                        <div class="stat-top">
-                            <span>Total Complaints</span>
-
-                            <div class="stat-icon blue">
-                                <i data-lucide="files"></i>
-                            </div>
-                        </div>
-
-                        <h2 id="totalIssues">1,284</h2>
-
-                        <p class="stat-description">
-                            All reported civic issues
-                        </p>
-
-                    </div>
-
-
-                    <!-- PENDING ISSUES -->
-                    <div class="stat-card">
-
-                        <div class="stat-top">
-                            <span>Pending Issues</span>
-
-                            <div class="stat-icon orange">
-                                <i data-lucide="clock"></i>
-                            </div>
-                        </div>
-
-                        <h2 id="pendingIssues">348</h2>
-
-                        <p class="stat-description">
-                            Awaiting resolution
-                        </p>
-
-                    </div>
-
-
-                    <!-- RESOLVED ISSUES -->
-                    <div class="stat-card">
-
-                        <div class="stat-top">
-                            <span>Resolved Issues</span>
-
-                            <div class="stat-icon green">
-                                <i data-lucide="check-circle"></i>
-                            </div>
-                        </div>
-
-                        <h2 id="resolvedIssues">812</h2>
-
-                        <p class="stat-description">
-                            Successfully resolved
-                        </p>
-
-                    </div>
-
-
-                    <!-- AI ANALYSED -->
-                    <div class="stat-card">
-
-                        <div class="stat-top">
-                            <span>AI Analysed</span>
-
-                            <div class="stat-icon purple">
-                                <i data-lucide="brain-circuit"></i>
-                            </div>
-                        </div>
-
-                        <h2 id="aiIssues">1,102</h2>
-
-                        <p class="stat-description">
-                            Reports processed by AI
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- MAIN DASHBOARD GRID -->
-                <div class="dashboard-grid">
-
-
-                    <!-- RECENT COMPLAINTS PANEL -->
-                    <div class="panel complaints-panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h3>Recent Complaints</h3>
-                                <p>Latest reported civic issues</p>
-                            </div>
-
-                            <button class="text-button">
-                                View all
-                            </button>
-
-                        </div>
-
-
-                        <!-- COMPLAINT TABLE -->
-                        <div class="table-container">
-
-                            <table>
-
-                                <thead>
-
-                                    <tr>
-                                        <th>COMPLAINT</th>
-                                        <th>CATEGORY</th>
-                                        <th>PRIORITY</th>
-                                        <th>STATUS</th>
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody id="complaintTable">
-
-                                    <tr>
-
-                                        <td>
-                                            <strong>Pothole near main road</strong>
-                                            <small>#SVX1024</small>
-                                        </td>
-
-                                        <td>Road Damage</td>
-
-                                        <td>
-                                            <span class="priority high">High</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="status pending">Pending</span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td>
-                                            <strong>Garbage accumulation</strong>
-                                            <small>#SVX1025</small>
-                                        </td>
-
-                                        <td>Garbage</td>
-
-                                        <td>
-                                            <span class="priority medium">Medium</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="status progress">In Progress</span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td>
-                                            <strong>Streetlight not working</strong>
-                                            <small>#SVX1026</small>
-                                        </td>
-
-                                        <td>Streetlight</td>
-
-                                        <td>
-                                            <span class="priority low">Low</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="status resolved">Resolved</span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td>
-                                            <strong>Water leakage reported</strong>
-                                            <small>#SVX1027</small>
-                                        </td>
-
-                                        <td>Water Leakage</td>
-
-                                        <td>
-                                            <span class="priority urgent">Urgent</span>
-                                        </td>
-
-                                        <td>
-                                            <span class="status pending">Pending</span>
-                                        </td>
-
-                                    </tr>
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- SEEVIX AI PANEL -->
-                    <div class="panel ai-panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h3>SEEVIX Intelligence</h3>
-                                <p>AI system overview</p>
-                            </div>
-
-                            <div class="ai-icon">
-                                <i data-lucide="brain-circuit"></i>
-                            </div>
-
-                        </div>
-
-
-                        <div class="ai-status">
-                            <span class="status-dot"></span>
-                            AI module preview
-                        </div>
-
-
-                        <div class="ai-metric">
-                            <span>Reports analysed</span>
-                            <strong>1,102</strong>
-                        </div>
-
-                        <div class="ai-metric">
-                            <span>Duplicate candidates</span>
-                            <strong>46</strong>
-                        </div>
-
-                        <div class="ai-metric">
-                            <span>High-priority alerts</span>
-                            <strong>18</strong>
-                        </div>
-
-
-                        <div class="ai-divider"></div>
-
-
-                        <h4>Planned AI Modules</h4>
-
-
-                        <div class="model-list">
-
-                            <span>YOLO</span>
-                            <span>BLIP</span>
-                            <span>CLIP</span>
-                            <span>MiniLM</span>
-                            <span>LLM Gateway</span>
-
-                        </div>
-
-
-                        <p class="ai-note">
-                            Model integration will be connected through
-                            the SEEVIX AI orchestration service.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- FOOTER -->
-                <footer class="footer">
-
-                    <span>
-                        © 2026 SEEVIX Civic Intelligence Platform
-                    </span>
-
-                    <span>
-                        Building smarter and cleaner communities.
-                    </span>
-
-                </footer>
-
-            </section>
-
-        </main>
-
-    </div>
-
-
-    <!-- JAVASCRIPT -->
-    <script src="js/app.js"></script>
-
-    <!-- INITIALIZE ICONS -->
     <script>
-        lucide.createIcons();
+        function openCitizenPortal() {
+            window.location.href = "login.html";
+        }
+
+        function openOfficialPortal() {
+            window.location.href = "authority-login.html";
+        }
     </script>
 
 </body>
-
 </html>

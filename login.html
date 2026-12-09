@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEEVIX | Login</title>
+
+    <link rel="stylesheet" href="CSS/style.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f7f8fc;
+            font-family: Inter, sans-serif;
+            margin: 0;
+        }
+
+        .auth-container {
+            width: 90%;
+            max-width: 420px;
+            background: white;
+            padding: 38px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+
+        .logo {
+            color: #2563eb;
+            font-size: 30px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7b8497;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: 600;
+            color: #172033;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #e9edf3;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-btn:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #7b8497;
+        }
+
+        .register-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            display: block;
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .message.success {
+            display: block;
+            color: #166534;
+            background: #dcfce7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="logo">SEEVIX</div>
+
+        <p class="subtitle">
+            Sign in to your civic intelligence platform
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                    aria-label="Show password"
+                >👁️</button>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <button
+                type="submit"
+                class="login-btn"
+                id="loginButton"
+            >
+                Sign In
+            </button>
+
+        </form>
+
+        <p class="register-link">
+            New to SEEVIX?
+            <a href="register.html">Create an account</a>
+        </p>
+
+    </div>
+
+    <script>
+        function togglePassword(inputId, button) {
+            const password = document.getElementById(inputId);
+
+            if (password.type === "password") {
+                password.type = "text";
+                button.textContent = "🙈";
+                button.setAttribute("aria-label", "Hide password");
+            } else {
+                password.type = "password";
+                button.textContent = "👁️";
+                button.setAttribute("aria-label", "Show password");
+            }
+        }
+
+        function showMessage(message, type) {
+            const box = document.getElementById("message");
+            box.textContent = message;
+            box.className = "message " + type;
+        }
+
+        document.getElementById("loginForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const email =
+                    document.getElementById("email").value.trim();
+
+                const password =
+                    document.getElementById("password").value;
+
+                const button =
+                    document.getElementById("loginButton");
+
+                button.disabled = true;
+                button.textContent = "Signing In...";
+
+                try {
+                    const response = await fetch(
+                        "http://localhost:8080/api/auth/login",
+                        {
+                            method: "POST",
+                            credentials: "include",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                email: email,
+                                password: password
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message || "Invalid email or password"
+                        );
+                    }
+
+                    showMessage("Login successful! Welcome to SEEVIX.", "success");
+
+                    button.textContent = "Login Successful!";
+
+                    // Dashboard will be created in our next step.
+                    setTimeout(() => {
+                        window.location.href = "citizen-dashboard.html";
+                    }, 1000);
+
+                } catch (error) {
+                    console.error("Login error:", error);
+
+                    showMessage(
+                        error.message || "Unable to connect to server.",
+                        "error"
+                    );
+
+                    button.disabled = false;
+                    button.textContent = "Sign In";
+                }
+            });
+    </script>
+
+</body>
+</html>

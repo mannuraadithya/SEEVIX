@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEEVIX | Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f4f6fb;
+            color: #172033;
+        }
+        header {
+            height: 70px;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #14213d;
+            color: white;
+        }
+        .brand { font-size: 23px; font-weight: 800; letter-spacing: 2px; }
+        .header-right { display: flex; align-items: center; gap: 18px; }
+        .header-right span { font-size: 13px; color: #d5def1; }
+        .logout {
+            padding: 9px 16px; border: 1px solid #64748b; border-radius: 7px;
+            color: white; background: transparent; cursor: pointer;
+        }
+        .container { width: min(1100px, 92%); margin: 38px auto; }
+        .welcome { margin-bottom: 28px; }
+        .welcome h1 { font-size: 27px; }
+        .welcome p { margin-top: 8px; color: #718096; }
+        .panel {
+            padding: 28px; background: white; border: 1px solid #e6eaf1;
+            border-radius: 14px; box-shadow: 0 5px 20px rgba(25,40,70,.04);
+        }
+        .panel h2 { font-size: 20px; margin-bottom: 8px; }
+        .panel-description { margin-bottom: 25px; color: #778198; font-size: 14px; }
+        .form-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 19px;
+        }
+        .field label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+        .field input, .field select {
+            width: 100%; padding: 12px 13px; border: 1px solid #dce2ed;
+            border-radius: 8px; outline: none; background: white; font-size: 14px;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #2563eb; box-shadow: 0 0 0 3px #2563eb1c;
+        }
+        .full-width { grid-column: 1 / -1; }
+        .submit-button {
+            margin-top: 23px; padding: 13px 22px; border: 0;
+            border-radius: 8px; background: #2563eb; color: white;
+            font-weight: 700; font-size: 14px; cursor: pointer;
+        }
+        .submit-button:disabled { opacity: .65; cursor: not-allowed; }
+        .message { margin-top: 17px; font-size: 14px; line-height: 1.5; }
+        .success { color: #15803d; }
+        .error { color: #dc2626; }
+        .info {
+            margin-top: 25px; padding: 17px; border-radius: 9px;
+            background: #eff6ff; color: #31558c; font-size: 13px; line-height: 1.6;
+        }
+        @media (max-width: 650px) {
+            header { padding: 0 4%; }
+            .header-right span { display: none; }
+            .container { margin-top: 25px; }
+            .panel { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: auto; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">SEEVIX</div>
+        <div class="header-right">
+            <span id="adminName">Administrator</span>
+            <button class="logout" id="logoutButton">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="welcome">
+            <h1>Admin Dashboard</h1>
+            <p>Manage Government Official accounts for the SEEVIX platform.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Create Government Official Account</h2>
+            <p class="panel-description">
+                Create an account for an official. They can use these credentials to access the Government Portal.
+            </p>
+
+            <form id="authorityForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="fullName">Full Name</label>
+                        <input id="fullName" type="text" placeholder="Enter official's full name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <input id="email" type="email" placeholder="official@example.com" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Phone Number</label>
+                        <input id="phone" type="tel" placeholder="Enter phone number" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Temporary Password</label>
+                        <input id="password" type="password" placeholder="Create a password" minlength="8" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="department">Department</label>
+                        <input id="department" type="text" placeholder="e.g. Water Supply" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="authorityLevel">Authority Level</label>
+                        <select id="authorityLevel" required>
+                            <option value="">Select authority level</option>
+                            <option value="LOCAL">Local</option>
+                            <option value="REGIONAL">Regional</option>
+                            <option value="NATIONAL">National</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="submit-button" id="createButton" type="submit">
+                    Create Authority Account
+                </button>
+
+                <p class="message" id="message" role="status"></p>
+            </form>
+        </section>
+
+        <div class="info">
+            <strong>Admin responsibility:</strong>
+            Create accounts only for authorised Government Officials. Give each official their login credentials securely.
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = "http://localhost:8080";
+
+        async function loadAdmin() {
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/me`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    window.location.replace("admin-login.html");
+                    return;
+                }
+
+                const user = await response.json();
+
+                if (user.role !== "ADMIN") {
+                    await fetch(`${API_BASE}/api/auth/logout`, {
+                        method: "POST",
+                        credentials: "include"
+                    });
+                    window.location.replace("admin-login.html");
+                    return;
+                }
+
+                document.getElementById("adminName").textContent =
+                    user.fullName || "Administrator";
+
+            } catch (error) {
+                document.getElementById("message").textContent =
+                    "Cannot connect to the backend. Make sure the Spring Boot server is running.";
+                document.getElementById("message").className = "message error";
+            }
+        }
+
+        document.getElementById("authorityForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const button = document.getElementById("createButton");
+            const message = document.getElementById("message");
+
+            const authorityData = {
+                fullName: document.getElementById("fullName").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                password: document.getElementById("password").value,
+                department: document.getElementById("department").value.trim(),
+                authorityLevel: document.getElementById("authorityLevel").value
+            };
+
+            message.textContent = "";
+            message.className = "message";
+            button.disabled = true;
+            button.textContent = "Creating account...";
+
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/admin/create-authority`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify(authorityData)
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(data.message || data.error || "Could not create the account.");
+                }
+
+                message.textContent = data.message || "Government Official account created successfully.";
+                message.className = "message success";
+                document.getElementById("authorityForm").reset();
+
+            } catch (error) {
+                message.textContent = error.message || "Unable to connect to the server.";
+                message.className = "message error";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Create Authority Account";
+            }
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+            try {
+                await fetch(`${API_BASE}/api/auth/logout`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+            } finally {
+                window.location.replace("admin-login.html");
+            }
+        });
+
+        loadAdmin();
+    </script>
+</body>
+</html>

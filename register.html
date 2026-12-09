@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SEEVIX | Citizen Registration</title>
+
+    <link rel="stylesheet" href="CSS/style.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f7f8fc;
+            font-family: Inter, sans-serif;
+            margin: 0;
+            padding: 25px 0;
+        }
+
+        .register-container {
+            width: 90%;
+            max-width: 440px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            text-align: center;
+            color: #2563eb;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7b8497;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: 600;
+            color: #172033;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #e9edf3;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .register-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .register-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #7b8497;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            display: block;
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .message.success {
+            display: block;
+            color: #166534;
+            background: #dcfce7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <div class="logo">SEEVIX</div>
+
+        <p class="subtitle">
+            Create your citizen account
+        </p>
+
+        <form id="registerForm">
+
+            <label for="name">Full Name</label>
+
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your full name"
+                maxlength="150"
+                required
+            >
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                maxlength="150"
+                required
+            >
+
+            <label for="phone">Mobile Number</label>
+
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Enter your 10-digit mobile number"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    minlength="8"
+                    maxlength="72"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                    aria-label="Show password"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+            <label for="confirmPassword">
+                Confirm Password
+            </label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm your password"
+                    minlength="8"
+                    maxlength="72"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('confirmPassword', this)"
+                    aria-label="Show password"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <button
+                type="submit"
+                class="register-btn"
+                id="registerButton"
+            >
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="login-link">
+            Already have an account?
+            <a href="login.html">Sign In</a>
+        </p>
+
+    </div>
+
+    <script>
+
+        // SHOW / HIDE PASSWORD
+
+        function togglePassword(inputId, button) {
+
+            const password =
+                document.getElementById(inputId);
+
+            if (password.type === "password") {
+
+                password.type = "text";
+                button.textContent = "🙈";
+                button.setAttribute(
+                    "aria-label",
+                    "Hide password"
+                );
+
+            } else {
+
+                password.type = "password";
+                button.textContent = "👁️";
+                button.setAttribute(
+                    "aria-label",
+                    "Show password"
+                );
+
+            }
+        }
+
+
+        // DISPLAY MESSAGE
+
+        function showMessage(message, type) {
+
+            const messageBox =
+                document.getElementById("message");
+
+            messageBox.textContent = message;
+            messageBox.className = "message " + type;
+        }
+
+
+        // CITIZEN REGISTRATION
+
+        document.getElementById("registerForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const fullName =
+                    document.getElementById("name").value.trim();
+
+                const email =
+                    document.getElementById("email").value.trim();
+
+                const phone =
+                    document.getElementById("phone").value.trim();
+
+                const password =
+                    document.getElementById("password").value;
+
+                const confirmPassword =
+                    document.getElementById("confirmPassword").value;
+
+                const registerButton =
+                    document.getElementById("registerButton");
+
+
+                // PASSWORD VALIDATION
+
+                if (password !== confirmPassword) {
+
+                    showMessage(
+                        "Passwords do not match!",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (password.length < 8 || password.length > 72) {
+
+                    showMessage(
+                        "Password must be between 8 and 72 characters.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+
+                // PHONE VALIDATION
+
+                if (!/^[0-9]{10}$/.test(phone)) {
+
+                    showMessage(
+                        "Please enter a valid 10-digit mobile number.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+
+                // LOADING STATE
+
+                registerButton.disabled = true;
+                registerButton.textContent =
+                    "Creating Account...";
+
+
+                try {
+
+                    // CONNECT TO SPRING BOOT
+
+                    const response = await fetch(
+                        "http://localhost:8080/api/auth/register",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                fullName: fullName,
+                                email: email,
+                                phone: phone,
+                                password: password
+
+                            })
+                        }
+                    );
+
+
+                    const data = await response.json();
+
+
+                    // HANDLE ERRORS
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            data.message ||
+                            "Registration failed. Please try again."
+                        );
+                    }
+
+
+                    // SUCCESS
+
+                    showMessage(
+                        "Account created successfully! Redirecting to login...",
+                        "success"
+                    );
+
+                    registerButton.textContent =
+                        "Registration Successful!";
+
+                    setTimeout(function() {
+
+                        window.location.href = "login.html";
+
+                    }, 1800);
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Registration Error:",
+                        error
+                    );
+
+                    showMessage(
+                        error.message ||
+                        "Unable to connect to SEEVIX server.",
+                        "error"
+                    );
+
+                    registerButton.disabled = false;
+
+                    registerButton.textContent =
+                        "Create Account";
+
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>

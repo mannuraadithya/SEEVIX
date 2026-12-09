@@ -4,170 +4,256 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Track Complaint | SEEVIX</title>
+
     <link rel="stylesheet" href="css/track.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="js/track.js" defer></script>
 </head>
 
 <body>
 
-<header class="topbar">
-    <a href="index.html" class="brand">
-        <span class="brand-icon">S</span>
-        <span>SEEVIX</span>
-    </a>
+    <!-- TOP NAVIGATION -->
+    <nav class="topbar">
 
-    <a href="index.html" class="back-link">
-        <i data-lucide="arrow-left"></i>
-        Back to Dashboard
-    </a>
-</header>
+        <a href="index.html" class="brand">
+            <span class="brand-icon">
+                <i data-lucide="shield-check"></i>
+            </span>
+            SEEVIX
+        </a>
 
-<main class="container">
+        <a href="index.html" class="back-link">
+            <i data-lucide="arrow-left"></i>
+            Back to Home
+        </a>
 
-    <section class="heading">
-        <span class="eyebrow">CITIZEN SERVICES</span>
-        <h1>Track Your Complaint</h1>
-        <p>Stay informed about the progress of your civic issue report.</p>
-    </section>
+    </nav>
 
-    <section class="search-card">
-        <div class="search-icon">
-            <i data-lucide="search"></i>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container">
+
+        <!-- PAGE HEADING -->
+        <section class="heading">
+
+            <span class="eyebrow">CITIZEN SERVICES</span>
+
+            <h1>Track Your Complaint</h1>
+
+            <p>
+                Track your submitted complaint and stay updated on its
+                progress until it is resolved.
+            </p>
+
+        </section>
+
+
+        <!-- SEARCH CARD -->
+        <section class="search-card">
+
+            <div class="search-icon">
+                <i data-lucide="search"></i>
+            </div>
+
+            <h2>Find Your Complaint</h2>
+
+            <p>
+                Enter the tracking code you received after submitting
+                your complaint.
+            </p>
+
+            <form id="trackForm">
+
+                <div class="search-input">
+
+                    <i data-lucide="ticket"></i>
+
+                    <input
+                        type="text"
+                        id="complaintId"
+                        name="trackingCode"
+                        placeholder="Enter your tracking code"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit">
+                        Track Complaint
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div class="search-help">
+                <i data-lucide="lock-keyhole"></i>
+                Keep your tracking code private.
+            </div>
+
+        </section>
+
+
+        <!-- ERROR MESSAGE -->
+        <div
+            id="errorMessage"
+            class="error-message hidden"
+            role="alert"
+        >
+            <i data-lucide="alert-circle"></i>
+            <span id="errorText"></span>
         </div>
 
-        <h2>Enter your complaint ID</h2>
-        <p>You can find this ID in your complaint submission confirmation.</p>
 
-        <form id="trackForm">
-            <div class="search-input">
-                <i data-lucide="ticket"></i>
-                <input
-                    type="text"
-                    id="complaintId"
-                    placeholder="Example: 1"
-                    required
-                >
-                <button type="submit">Track Complaint</button>
-            </div>
-        </form>
+        <!-- EMPTY STATE -->
+        <section id="emptyState" class="empty-state">
 
-        <p class="search-help">
-            <i data-lucide="info"></i>
-            Enter the complaint ID exactly as shown after submission.
-        </p>
-    </section>
-
-    <div class="error-message hidden" id="errorMessage">
-        <i data-lucide="alert-circle"></i>
-        <span id="errorText">Complaint not found.</span>
-    </div>
-
-    <section class="result-section hidden" id="resultSection">
-
-        <div class="result-header">
-            <div>
-                <span class="eyebrow">COMPLAINT DETAILS</span>
-                <h2 id="resultTitle">Complaint title</h2>
-                <p id="resultId">Complaint ID</p>
+            <div class="empty-icon">
+                <i data-lucide="file-search"></i>
             </div>
 
-            <span class="status-badge" id="statusBadge">Submitted</span>
-        </div>
+            <h3>No Complaint Selected</h3>
 
-        <div class="details-grid">
+            <p>
+                Enter your tracking code above to view your complaint
+                details and current status.
+            </p>
 
-            <div class="detail-card">
-                <span class="detail-label">CATEGORY</span>
-                <strong id="resultCategory">-</strong>
-            </div>
+        </section>
 
-            <div class="detail-card">
-                <span class="detail-label">PRIORITY</span>
-                <strong id="resultPriority">-</strong>
-            </div>
 
-            <div class="detail-card">
-                <span class="detail-label">DATE SUBMITTED</span>
-                <strong id="resultDate">-</strong>
-            </div>
+        <!-- COMPLAINT RESULT -->
+        <section id="resultSection" class="result-section hidden">
 
-            <div class="detail-card">
-                <span class="detail-label">LOCATION</span>
-                <strong id="resultAddress">-</strong>
-            </div>
+            <!-- RESULT HEADER -->
+            <div class="result-header">
 
-        </div>
-
-        <div class="timeline-card">
-            <div class="section-title">
                 <div>
-                    <h3>Complaint Progress</h3>
-                    <p>Follow the progress of your reported issue.</p>
+                    <span class="eyebrow">COMPLAINT DETAILS</span>
+
+                    <h2 id="resultTitle">Civic Complaint</h2>
+
+                    <p id="resultId">Complaint ID: --</p>
                 </div>
-                <i data-lucide="git-branch"></i>
+
+                <span id="statusBadge" class="status-badge">
+                    Submitted
+                </span>
+
             </div>
 
-            <div class="timeline" id="timeline">
 
-                <div class="timeline-item" data-status="Submitted">
-                    <div class="timeline-marker">
-                        <i data-lucide="check"></i>
-                    </div>
-                    <div class="timeline-content">
-                        <h4>Complaint Submitted</h4>
-                        <p>Your complaint has been successfully received.</p>
-                    </div>
+            <!-- COMPLAINT DETAILS -->
+            <div class="details-grid">
+
+                <div class="detail-card">
+                    <span class="detail-label">CATEGORY</span>
+                    <strong id="resultCategory">Not available</strong>
                 </div>
 
-                <div class="timeline-item" data-status="Under Review">
-                    <div class="timeline-marker"></div>
-                    <div class="timeline-content">
-                        <h4>Under Review</h4>
-                        <p>The complaint is waiting for verification.</p>
-                    </div>
+                <div class="detail-card">
+                    <span class="detail-label">PRIORITY</span>
+                    <strong id="resultPriority">Not available</strong>
                 </div>
 
-                <div class="timeline-item" data-status="In Progress">
-                    <div class="timeline-marker"></div>
-                    <div class="timeline-content">
-                        <h4>Work in Progress</h4>
-                        <p>The concerned department is working on the issue.</p>
-                    </div>
+                <div class="detail-card">
+                    <span class="detail-label">SUBMITTED ON</span>
+                    <strong id="resultDate">Not available</strong>
                 </div>
 
-                <div class="timeline-item" data-status="Resolved">
-                    <div class="timeline-marker"></div>
-                    <div class="timeline-content">
-                        <h4>Resolved</h4>
-                        <p>The reported issue has been addressed.</p>
-                    </div>
+                <div class="detail-card">
+                    <span class="detail-label">TRACKING CODE</span>
+                    <strong id="resultAddress">Not available</strong>
                 </div>
 
             </div>
-        </div>
 
-        <div class="description-card">
-            <h3>Complaint Description</h3>
-            <p id="resultDescription"></p>
-        </div>
 
-    </section>
+            <!-- TIMELINE -->
+            <div class="timeline-card">
 
-    <section class="empty-state" id="emptyState">
-        <div class="empty-icon">
-            <i data-lucide="clipboard-search"></i>
-        </div>
-        <h3>Your complaint details will appear here</h3>
-        <p>Enter a valid SEEVIX complaint ID above to view its status and details.</p>
-    </section>
+                <div class="section-title">
+                    <div>
+                        <h3>Complaint Progress</h3>
+                        <p>Follow the status of your complaint.</p>
+                    </div>
 
-</main>
+                    <i data-lucide="activity"></i>
+                </div>
 
-<div class="footer">
-    SEEVIX — Building smarter and more responsive communities.
-</div>
+                <div id="timeline" class="timeline">
 
-<script src="js/track.js"></script>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+
+                        <div class="timeline-content">
+                            <h4>Submitted</h4>
+                            <p>Your complaint has been submitted successfully.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+
+                        <div class="timeline-content">
+                            <h4>Under Review</h4>
+                            <p>Your complaint is being reviewed by the authority.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+
+                        <div class="timeline-content">
+                            <h4>In Progress</h4>
+                            <p>The authority is working on your complaint.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+
+                        <div class="timeline-content">
+                            <h4>Resolved</h4>
+                            <p>Your complaint has been resolved.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- LATEST UPDATE -->
+            <div class="description-card">
+
+                <h3>Latest Update</h3>
+
+                <p id="resultDescription">
+                    No progress update has been provided yet.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        © 2026 SEEVIX. Civic services made accessible.
+    </footer>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    });
+</script>
+
 </body>
 </html>

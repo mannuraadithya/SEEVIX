@@ -1,28 +1,37 @@
 
-import torch
-from transformers import BlipProcessor, BlipForQuestionAnswering
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI, HTTPException, UploadFile, File
-from pydantic import BaseModel
-from datetime import datetime
-from pathlib import Path
-from PIL import Image, UnidentifiedImageError
-from io import BytesIO
+import base64
 import joblib
 import numpy as np
-import base64
+import torch
+
+from pathlib import Path
+from io import BytesIO
+from datetime import datetime
+
+from PIL import Image, UnidentifiedImageError
+
+from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from ultralytics import YOLO
 
+from transformers import (
+    BlipProcessor,
+    BlipForConditionalGeneration
+)
+
 
 # ==========================================
-# FASTAPI APPLICATION
+# SEEVIX - AI ENGINE
 # ==========================================
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(
     title="SEEVIX AI Engine",
     description="AI-powered civic complaint analysis service",
-    version="1.0.0"
+    version="1.1.0"
 )
 
 app.add_middleware(
@@ -41,10 +50,11 @@ app.add_middleware(
 # TEXT CLASSIFICATION MODEL
 # ==========================================
 
-BASE_DIR = Path(__file__).resolve().parent
-
 MODEL_PATH = BASE_DIR / "complaint_model.pkl"
+
 text_model = joblib.load(MODEL_PATH)
+
+print("SEEVIX text classification model loaded!")
 
 
 # ==========================================
@@ -55,10 +65,12 @@ yolo_model = None
 
 
 def get_yolo_model():
+
     global yolo_model
 
     if yolo_model is None:
-        print("Loading SEEVIX custom pothole model...")
+
+        print("Loading SEEVIX pothole YOLO model...")
 
         model_path = (
             BASE_DIR
@@ -73,7 +85,7 @@ def get_yolo_model():
 
         yolo_model = YOLO(str(model_path))
 
-        print("Custom pothole model loaded successfully!")
+        print("Pothole YOLO model loaded!")
 
     return yolo_model
 
@@ -86,15 +98,17 @@ streetlight_model = None
 
 
 def get_streetlight_model():
+
     global streetlight_model
 
     if streetlight_model is None:
-        print("Loading SEEVIX Streetlight YOLO11n model...")
+
+        print("Loading extended SEEVIX streetlight model...")
 
         model_path = (
             BASE_DIR
             / "runs/detect/runs/detect/seevix_runs/"
-            / "streetlight_yolo11n/weights/best.pt"
+            / "streetlight_yolo11n-2/weights/best.pt"
         )
 
         if not model_path.exists():
@@ -104,7 +118,7 @@ def get_streetlight_model():
 
         streetlight_model = YOLO(str(model_path))
 
-        print("Streetlight YOLO11n model loaded successfully!")
+        print("Extended streetlight YOLO model loaded!")
 
     return streetlight_model
 # ==========================================
@@ -217,22 +231,27 @@ class ComplaintRequest(BaseModel):
 # ==========================================
 
 CATEGORY_DETAILS = {
+
     "Roads": {
         "issue_type": "Road Damage",
         "department": "Road Maintenance"
     },
+
     "Garbage": {
         "issue_type": "Waste Management",
         "department": "Sanitation Department"
     },
+
     "Water": {
         "issue_type": "Water or Drainage Problem",
         "department": "Water Supply Department"
     },
+
     "Streetlight": {
         "issue_type": "Streetlight Problem",
         "department": "Electrical Department"
     },
+
     "Other": {
         "issue_type": "General Civic Issue",
         "department": "Municipal Corporation"
@@ -249,26 +268,40 @@ def analyse_complaint(description):
     prediction = text_model.predict([description])[0]
 
     probabilities = text_model.predict_proba([description])[0]
+
     confidence = float(max(probabilities))
 
-    details = CATEGORY_DETAILS[prediction]
+    details = CATEGORY_DETAILS.get(
+        prediction,
+        CATEGORY_DETAILS["Other"]
+    )
 
     text = description.lower()
 
     urgent_words = [
-        "accident", "dangerous", "emergency",
-        "injury", "collapsed", "exposed wire"
+        "accident",
+        "dangerous",
+        "emergency",
+        "injury",
+        "collapsed",
+        "exposed wire"
     ]
 
     high_words = [
-        "large", "huge", "severe",
-        "overflow", "blocked", "major"
+        "large",
+        "huge",
+        "severe",
+        "overflow",
+        "blocked",
+        "major"
     ]
 
     if any(word in text for word in urgent_words):
         priority = "Urgent"
+
     elif any(word in text for word in high_words):
         priority = "High"
+
     else:
         priority = "Medium"
 
@@ -288,6 +321,7 @@ def analyse_complaint(description):
 
 @app.get("/")
 def home():
+
     return {
         "application": "SEEVIX AI Engine",
         "status": "Running",
@@ -301,6 +335,7 @@ def home():
 
 @app.get("/health")
 def health_check():
+
     return {
         "status": "UP",
         "service": "SEEVIX AI Engine",
@@ -314,16 +349,17 @@ def health_check():
 
 @app.get("/ai/status")
 def ai_status():
+
     return {
         "ai_engine": "SEEVIX",
         "status": "Running",
         "models": {
-            "pothole_detection": "YOLO11n available",
-            "streetlight_detection": "YOLO11n available",
-            "text_classification": "ML model loaded",
-            "image_analysis": "BLIP VQA available",
-            "duplicate_detection": "Not loaded",
-            "llm_analysis": "Not connected"
+            "pothole_detection": "Custom YOLO11n",
+            "streetlight_detection": "Extended Custom YOLO11n",
+            "text_classification": "TF-IDF + Logistic Regression",
+            "image_captioning": "BLIP Image Captioning (CPU)",
+            "description_generation": "BLIP only",
+            "duplicate_detection": "Not loaded"
         }
     }
 
@@ -336,6 +372,7 @@ def ai_status():
 def classify(request: ComplaintRequest):
 
     if not request.description.strip():
+
         raise HTTPException(
             status_code=400,
             detail="Complaint description cannot be empty"
@@ -444,17 +481,82 @@ async def detect_garbage(file: UploadFile = File(...)):
 
 
 # ==========================================
-# POTHOLE IMAGE DETECTION API
+# COMMON IMAGE DETECTION FUNCTION
 # ==========================================
 
-@app.post("/ai/detect-image")
-async def detect_image(file: UploadFile = File(...)):
+def run_detection(image, detector, model_name):
+
+    results = detector.predict(
+        source=image,
+        conf=0.25,
+        verbose=False
+    )
+
+    result = results[0]
+
+    detections = []
+
+    if result.boxes is not None:
+
+        for box in result.boxes:
+
+            class_id = int(box.cls.item())
+
+            confidence = float(box.conf.item())
+
+            detections.append({
+                "object": result.names[class_id],
+                "confidence": round(confidence * 100, 2),
+                "bounding_box": [
+                    round(float(value), 2)
+                    for value in box.xyxy[0].tolist()
+                ]
+            })
+
+    annotated = result.plot()
+
+    annotated_rgb = annotated[:, :, ::-1]
+
+    output_image = Image.fromarray(
+        np.asarray(annotated_rgb)
+    )
+
+    buffer = BytesIO()
+
+    output_image.save(
+        buffer,
+        format="JPEG"
+    )
+
+    encoded_image = base64.b64encode(
+        buffer.getvalue()
+    ).decode("utf-8")
+
+    return {
+        "success": True,
+        "model": model_name,
+        "image_size": {
+            "width": image.width,
+            "height": image.height
+        },
+        "total_detections": len(detections),
+        "detections": detections,
+        "annotated_image": encoded_image
+    }
+
+
+# ==========================================
+# IMAGE VALIDATION
+# ==========================================
+
+async def read_uploaded_image(file):
 
     if file.content_type not in [
         "image/jpeg",
         "image/png",
         "image/webp"
     ]:
+
         raise HTTPException(
             status_code=400,
             detail="Please upload a JPG, PNG or WEBP image."
@@ -463,72 +565,43 @@ async def detect_image(file: UploadFile = File(...)):
     image_bytes = await file.read()
 
     try:
+
         image = Image.open(
             BytesIO(image_bytes)
         ).convert("RGB")
 
+        return image
+
     except (UnidentifiedImageError, OSError):
+
         raise HTTPException(
             status_code=400,
             detail="Invalid image file."
         )
 
+
+# ==========================================
+# POTHOLE IMAGE DETECTION API
+# ==========================================
+
+@app.post("/ai/detect-image")
+async def detect_image(file: UploadFile = File(...)):
+
+    image = await read_uploaded_image(file)
+
     try:
+
         detector = get_yolo_model()
 
-        results = detector.predict(
-            source=image,
-            conf=0.25,
-            verbose=False
+        return run_detection(
+            image,
+            detector,
+            "Pothole YOLO11n"
         )
-
-        result = results[0]
-        detections = []
-
-        if result.boxes is not None:
-
-            for box in result.boxes:
-
-                class_id = int(box.cls.item())
-                confidence = float(box.conf.item())
-
-                detections.append({
-                    "object": result.names[class_id],
-                    "confidence": round(confidence * 100, 2),
-                    "bounding_box": [
-                        round(float(value), 2)
-                        for value in box.xyxy[0].tolist()
-                    ]
-                })
-
-        annotated = result.plot()
-        annotated_rgb = annotated[:, :, ::-1]
-
-        output_image = Image.fromarray(
-            np.asarray(annotated_rgb)
-        )
-
-        buffer = BytesIO()
-        output_image.save(buffer, format="JPEG")
-
-        encoded_image = base64.b64encode(
-            buffer.getvalue()
-        ).decode("utf-8")
-
-        return {
-            "success": True,
-            "model": "Pothole YOLO11n",
-            "image_size": {
-                "width": image.width,
-                "height": image.height
-            },
-            "total_detections": len(detections),
-            "detections": detections,
-            "annotated_image": encoded_image
-        }
 
     except Exception as error:
-        print("Pothole YOLO detection error:", error)
+
+        print("Pothole detection error:", error)
 
         raise HTTPException(
             status_code=500,
@@ -543,84 +616,20 @@ async def detect_image(file: UploadFile = File(...)):
 @app.post("/ai/detect-streetlight")
 async def detect_streetlight(file: UploadFile = File(...)):
 
-    if file.content_type not in [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ]:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a JPG, PNG or WEBP image."
-        )
-
-    image_bytes = await file.read()
+    image = await read_uploaded_image(file)
 
     try:
-        image = Image.open(
-            BytesIO(image_bytes)
-        ).convert("RGB")
 
-    except (UnidentifiedImageError, OSError):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid image file."
-        )
-
-    try:
         detector = get_streetlight_model()
 
-        results = detector.predict(
-            source=image,
-            conf=0.25,
-            verbose=False
+        return run_detection(
+            image,
+            detector,
+            "Extended Streetlight YOLO11n"
         )
-
-        result = results[0]
-        detections = []
-
-        if result.boxes is not None:
-
-            for box in result.boxes:
-
-                class_id = int(box.cls.item())
-                confidence = float(box.conf.item())
-
-                detections.append({
-                    "object": result.names[class_id],
-                    "confidence": round(confidence * 100, 2),
-                    "bounding_box": [
-                        round(float(value), 2)
-                        for value in box.xyxy[0].tolist()
-                    ]
-                })
-
-        annotated = result.plot()
-        annotated_rgb = annotated[:, :, ::-1]
-
-        output_image = Image.fromarray(
-            np.asarray(annotated_rgb)
-        )
-
-        buffer = BytesIO()
-        output_image.save(buffer, format="JPEG")
-
-        encoded_image = base64.b64encode(
-            buffer.getvalue()
-        ).decode("utf-8")
-
-        return {
-            "success": True,
-            "model": "Streetlight YOLO11n",
-            "image_size": {
-                "width": image.width,
-                "height": image.height
-            },
-            "total_detections": len(detections),
-            "detections": detections,
-            "annotated_image": encoded_image
-        }
 
     except Exception as error:
+
         print("Streetlight detection error:", error)
 
         raise HTTPException(
@@ -720,126 +729,97 @@ async def detect_waterleak(file: UploadFile = File(...)):
             detail="Water Leakage detection failed. Check the AI server terminal."
         )
 # ==========================================
-# BLIP VQA IMAGE ANALYSIS
+# BLIP IMAGE CAPTIONING (LIGHTWEIGHT VERSION)
 # ==========================================
 
-blip_processor = None
-blip_model = None
+caption_processor = None
+caption_model = None
 
 
 def get_blip_model():
-    global blip_processor, blip_model
+    """
+    Load the BLIP image-captioning model only once.
+    VQA is intentionally removed to reduce latency.
+    """
 
-    if blip_processor is None or blip_model is None:
+    global caption_processor
+    global caption_model
 
-        print("Loading SEEVIX BLIP VQA model...")
+    if caption_model is None:
+        print("Loading BLIP Image Captioning model...")
 
-        model_name = "Salesforce/blip-vqa-base"
+        model_name = "Salesforce/blip-image-captioning-base"
 
-        blip_processor = BlipProcessor.from_pretrained(
-            model_name
+        caption_processor = BlipProcessor.from_pretrained(model_name)
+        caption_model = BlipForConditionalGeneration.from_pretrained(model_name)
+
+        # Run locally on CPU
+        caption_model.to("cpu")
+        caption_model.eval()
+
+        print("BLIP Image Captioning model loaded!")
+
+    return caption_processor, caption_model
+
+
+def generate_natural_description(image):
+    """
+    Generate a direct image caption using one BLIP model.
+    This is faster than running multiple VQA questions.
+    """
+
+    processor, model = get_blip_model()
+
+    inputs = processor(
+        images=image,
+        return_tensors="pt"
+    )
+
+    with torch.inference_mode():
+        output = model.generate(
+            **inputs,
+            max_new_tokens=40,
+            num_beams=1
         )
 
-        blip_model = BlipForQuestionAnswering.from_pretrained(
-            model_name
-        )
+    caption = processor.decode(
+        output[0],
+        skip_special_tokens=True
+    ).strip()
 
-        blip_model.to("cpu")
-        blip_model.eval()
+    if not caption:
+        raise ValueError("BLIP returned an empty image description.")
 
-        print("BLIP VQA model loaded successfully!")
-
-    return blip_processor, blip_model
+    return caption
 
 
 # ==========================================
-# BLIP VQA IMAGE ANALYSIS API
+# IMAGE CAPTIONING API
 # ==========================================
 
 @app.post("/ai/caption-image")
 async def caption_image(file: UploadFile = File(...)):
-
     try:
-        if file.content_type not in [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ]:
-            raise HTTPException(
-                status_code=400,
-                detail="Only JPG, PNG and WEBP images are allowed"
-            )
+        image = await read_uploaded_image(file)
 
-        image_bytes = await file.read()
+        caption = generate_natural_description(image)
 
-        image = Image.open(
-            BytesIO(image_bytes)
-        ).convert("RGB")
-
-        processor, model = get_blip_model()
-
-        questions = {
-            "Image Overview": "What is visible in this photograph?",
-            "Visible Issue": "What damage or problem, if any, is visible?",
-            "Surface Condition": "What does the road or ground surface look like?",
-            "Surroundings": "What objects or surroundings are visible?"
-        }
-
-        answers = []
-
-        for heading, question in questions.items():
-
-            inputs = processor(
-                images=image,
-                text=question,
-                return_tensors="pt"
-            )
-
-            with torch.inference_mode():
-
-                output = model.generate(
-                    **inputs,
-                    max_new_tokens=40,
-                    num_beams=5
-                )
-
-            answer = processor.decode(
-                output[0],
-                skip_special_tokens=True
-            ).strip()
-
-            print(f"{heading}: {answer}")
-
-            if answer and answer.lower() not in [
-                "unknown", "none", "nothing"
-            ]:
-                answers.append(
-                    f"{heading}: {answer}."
-                )
-
-        if not answers:
-
-            caption = (
-                "AI could not generate a reliable description. "
-                "Please describe the issue manually."
-            )
-
-        else:
-            caption = " ".join(answers)
+        print("\\nSEEVIX image description:")
+        print(caption)
 
         return {
             "success": True,
             "caption": caption,
-            "model": "BLIP VQA Base"
+            "model": "BLIP Image Captioning"
         }
 
     except HTTPException:
         raise
 
     except Exception as error:
-        print("BLIP VQA error:", error)
+        print("Image captioning error:", error)
 
         raise HTTPException(
             status_code=500,
-            detail="Image analysis failed. Check the AI server terminal."
+            detail="Image captioning failed. Check the AI server terminal."
         )

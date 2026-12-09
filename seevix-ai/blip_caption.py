@@ -77,8 +77,7 @@ def generate_caption(image_path):
     questions = {
         "Image Overview": "What is visible in this photograph?",
         "Visible Issue": "What damage or problem, if any, is visible?",
-        "Surface Condition": "What does the road or ground surface look like?",
-        "Surroundings": "What objects or surroundings are visible?"
+        
     }
 
     answers = {}

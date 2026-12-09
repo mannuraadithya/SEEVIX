@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 model_path = (
     "runs/detect/runs/detect/seevix_runs/"
-    "streetlight_yolo11n/weights/best.pt"
+    "streetlight_yolo11n-2/weights/best.pt"
 )
 
 data_yaml = (

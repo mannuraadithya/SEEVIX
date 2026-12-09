@@ -13,7 +13,7 @@ data_yaml = (
 # Train the streetlight detector
 results = model.train(
     data=data_yaml,
-    epochs=10,
+    epochs=20,
     imgsz=640,
     batch=4,
     device="cpu",

@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEEVIX | Authority Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Inter,sans-serif; background:#f5f7fb; color:#172033; }
+.layout { display:flex; min-height:100vh; }
+
+aside {
+    width:245px; flex-shrink:0; background:#101b35;
+    color:white; padding:28px 18px;
+}
+.brand { font-size:25px; font-weight:800; margin:0 12px 8px; }
+.sub { color:#9eabc4; font-size:11px; margin:0 12px 35px; }
+.nav-label { color:#8795b0; font-size:11px; margin:24px 12px 12px; }
+.nav a {
+    display:block; padding:13px 14px; color:#cbd5e1;
+    text-decoration:none; border-radius:8px; margin:5px 0; font-size:13px;
+}
+.nav a.active,.nav a:hover { background:#263b63; color:white; }
+
+main { flex:1; min-width:0; padding:30px; }
+header {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:16px; margin-bottom:30px;
+}
+h1 { font-size:25px; }
+.muted { color:#7b8497; font-size:13px; margin-top:7px; }
+.officer {
+    background:white; padding:13px 17px; border-radius:10px;
+    font-size:13px; border:1px solid #e8edf5;
+}
+.officer button { margin-top:10px; }
+
+.stats {
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:17px; margin-bottom:25px;
+}
+.card {
+    background:white; border:1px solid #e8edf5;
+    border-radius:13px; padding:21px;
+}
+.stat-label { color:#778198; font-size:12px; }
+.stat-number { font-size:29px; font-weight:800; margin-top:12px; }
+.section { margin:25px 0 14px; font-size:17px; }
+
+.toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+input,select,textarea {
+    padding:11px 13px; border:1px solid #dce2ec;
+    border-radius:8px; background:white; font:inherit;
+    font-size:12px; width:100%;
+}
+.toolbar input { flex:1; min-width:180px; }
+.toolbar select { width:auto; min-width:145px; }
+
+.table-wrap {
+    overflow-x:auto; background:white;
+    border:1px solid #e8edf5; border-radius:12px;
+}
+table { width:100%; border-collapse:collapse; min-width:800px; }
+th,td {
+    text-align:left; padding:15px;
+    border-bottom:1px solid #edf0f5; font-size:12px;
+}
+th { color:#78839a; font-weight:600; background:#fafbfe; }
+
+.status {
+    padding:6px 9px; border-radius:20px; font-size:10px;
+    background:#fff2d9; color:#9b6810; white-space:nowrap;
+}
+.status.accepted { background:#dcfce7; color:#166534; }
+.status.rejected { background:#fee2e2; color:#991b1b; }
+.status.progress { background:#dbeafe; color:#1d4ed8; }
+.status.resolved { background:#d1fae5; color:#065f46; }
+.priority { color:#d34a4a; font-weight:700; }
+.empty { text-align:center; padding:35px; color:#8791a4; }
+
+button {
+    border:none; padding:10px 14px; border-radius:8px;
+    font:inherit; font-size:12px; font-weight:600; cursor:pointer;
+}
+button:disabled { opacity:.55; cursor:not-allowed; }
+.primary { background:#2563eb; color:white; }
+.success { background:#15803d; color:white; }
+.danger { background:#dc2626; color:white; }
+.secondary { background:#e9eef7; color:#334155; }
+.small-btn { padding:7px 10px; }
+
+.note {
+    background:#eaf1ff; color:#31528d; padding:16px;
+    border-radius:10px; font-size:12px; line-height:1.6; margin-top:22px;
+}
+
+.modal {
+    display:none; position:fixed; inset:0;
+    background:rgba(10,20,40,.60); z-index:1000;
+    padding:20px; overflow-y:auto;
+}
+.modal.show {
+    display:flex; justify-content:center; align-items:flex-start;
+}
+.modal-content {
+    background:white; width:100%; max-width:800px;
+    margin:auto; padding:28px; border-radius:16px;
+}
+.modal-header {
+    display:flex; justify-content:space-between;
+    align-items:center; margin-bottom:22px; gap:15px;
+}
+.modal-header h2 { font-size:20px; }
+.close-btn { background:#edf1f7; color:#334155; font-size:18px; }
+
+.detail-grid {
+    display:grid; grid-template-columns:repeat(2,1fr);
+    gap:14px; margin:20px 0;
+}
+.detail-box {
+    background:#f7f9fc; border:1px solid #edf0f5;
+    padding:15px; border-radius:10px; min-width:0; overflow-wrap:anywhere;
+}
+.detail-box.full { grid-column:1/-1; }
+.detail-label { color:#78839a; font-size:11px; margin-bottom:8px; }
+.detail-value { font-size:13px; font-weight:600; line-height:1.6; }
+.modal-section { margin-top:24px; }
+.modal-section h3 { font-size:15px; margin-bottom:12px; }
+.modal-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:15px; }
+
+#rejectPanel,#progressPanel,#resolutionPanel {
+    display:none; border-radius:10px; padding:18px; margin-top:20px;
+}
+#rejectPanel { background:#fff7f7; border:1px solid #fecaca; }
+#progressPanel { background:#f0f6ff; border:1px solid #bfdbfe; }
+#resolutionPanel { background:#f0fdf4; border:1px solid #bbf7d0; }
+
+#rejectPanel textarea,#progressPanel textarea,#resolutionPanel textarea {
+    margin-top:10px; min-height:85px; resize:vertical;
+}
+
+.message { font-size:12px; margin-top:12px; line-height:1.5; }
+.form-label {
+    display:block; font-size:12px; font-weight:600;
+    margin-top:14px; margin-bottom:7px;
+}
+.file-preview {
+    max-width:100%; max-height:280px; object-fit:contain;
+    display:none; margin-top:12px; border-radius:10px;
+    border:1px solid #e5e7eb;
+}
+.evidence-link { font-size:12px; margin-top:10px; display:block; }
+.workflow-info {
+    padding:12px; background:#f7f9fc;
+    border-radius:8px; font-size:12px; line-height:1.6;
+}
+
+@media(max-width:850px) {
+    aside { width:190px; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:600px) {
+    .layout { display:block; }
+    aside { width:100%; padding:17px; }
+    .nav { display:flex; overflow-x:auto; }
+    .nav a { white-space:nowrap; }
+    .nav-label { display:none; }
+    main { padding:20px 14px; }
+    header { align-items:flex-start; flex-direction:column; }
+    .detail-grid { grid-template-columns:1fr; }
+    .detail-box.full { grid-column:auto; }
+    .modal-content { padding:19px; }
+}
+</style>
+</head>
+
+<body>
+    <button class="back-admin-btn" onclick="goToAdminDashboard()">
+    ← Back to Admin Dashboard
+</button>
+<div class="layout">
+<aside>
+    <div class="brand">SEEVIX</div>
+    <div class="sub">GOVERNMENT AUTHORITY PORTAL</div>
+    <div class="nav-label">MANAGEMENT</div>
+    <nav class="nav">
+        <a class="active" href="#">Dashboard</a>
+        <a href="#complaints">Complaints</a>
+        <a href="#workflow">Escalations</a>
+        <a href="#reports">Reports</a>
+    </nav>
+</aside>
+
+<main>
+<header>
+    <div>
+        <h1>Authority Dashboard</h1>
+        <p class="muted">Monitor and manage civic complaints</p>
+    </div>
+    <div class="officer">
+        <strong id="officerName">Loading officer...</strong>
+        <p id="officerDepartment" class="muted">Loading department...</p>
+        <button class="secondary" id="logoutButton">Logout</button>
+    </div>
+</header>
+
+<section class="stats">
+    <div class="card">
+        <div class="stat-label">Total Complaints</div>
+        <div class="stat-number" id="totalCount">0</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-number" id="pendingCount">0</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-number" id="progressCount">0</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-number" id="resolvedCount">0</div>
+    </div>
+</section>
+
+<h2 class="section" id="complaints">Complaint Management</h2>
+<div class="toolbar">
+    <input id="search" type="search" placeholder="Search complaints...">
+    <select id="statusFilter">
+        <option value="">All statuses</option>
+        <option>Submitted</option>
+        <option>Under Review</option>
+        <option>In Progress</option>
+        <option>Resolved</option>
+        <option>Rejected</option>
+    </select>
+    <select id="priorityFilter">
+        <option value="">All priorities</option>
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+    </select>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+    <th>COMPLAINT ID</th>
+    <th>ISSUE</th>
+    <th>DEPARTMENT</th>
+    <th>PRIORITY</th>
+    <th>STATUS</th>
+    <th>ACTION</th>
+</tr>
+</thead>
+<tbody id="complaintRows">
+<tr><td colspan="6" class="empty">Loading complaints...</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section" id="workflow">Grievance Escalation</h2>
+<div class="card">
+    <strong>Three-level grievance workflow</strong>
+    <p class="muted">Local Authority → Regional Authority → National Authority</p>
+    <p class="muted">Escalation controls will be connected when the escalation API is implemented.</p>
+</div>
+
+<h2 class="section" id="reports">Reports & Analytics</h2>
+<div class="card">
+    <p class="muted">Complaint trends, department performance and resolution reports will appear here.</p>
+</div>
+
+<div class="note">
+    Complaint records and statistics are loaded from the SEEVIX backend.
+    Officers can review complaints assigned to their department.
+</div>
+</main>
+</div>
+
+<div class="modal" id="complaintModal">
+<div class="modal-content">
+    <div class="modal-header">
+        <div>
+            <h2>Complaint Details</h2>
+            <p class="muted" id="modalComplaintId"></p>
+        </div>
+        <button class="close-btn" id="closeModal">×</button>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-box">
+            <div class="detail-label">COMPLAINT TITLE</div>
+            <div class="detail-value" id="detailTitle"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">CATEGORY</div>
+            <div class="detail-value" id="detailCategory"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">DEPARTMENT</div>
+            <div class="detail-value" id="detailDepartment"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">AI PRIORITY</div>
+            <div class="detail-value" id="detailPriority"></div>
+        </div>
+        <div class="detail-box full">
+            <div class="detail-label">CITIZEN DESCRIPTION</div>
+            <div class="detail-value" id="detailDescription"></div>
+        </div>
+        <div class="detail-box full">
+            <div class="detail-label">LOCATION</div>
+            <div class="detail-value" id="detailAddress"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">LATITUDE</div>
+            <div class="detail-value" id="detailLatitude"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">LONGITUDE</div>
+            <div class="detail-value" id="detailLongitude"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">CURRENT STATUS</div>
+            <div class="detail-value" id="detailStatus"></div>
+        </div>
+        <div class="detail-box">
+            <div class="detail-label">REVIEW DECISION</div>
+            <div class="detail-value" id="detailDecision"></div>
+        </div>
+        <div class="detail-box full">
+            <div class="detail-label">ORIGINAL IMAGE FILENAME</div>
+            <div class="detail-value" id="detailImage"></div>
+        </div>
+    </div>
+
+    <div class="modal-section">
+        <h3>Officer Review Information</h3>
+        <div class="detail-grid">
+            <div class="detail-box">
+                <div class="detail-label">REVIEWED BY</div>
+                <div class="detail-value" id="detailReviewedBy">Not reviewed</div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">REVIEW DATE</div>
+                <div class="detail-value" id="detailReviewedAt">Not reviewed</div>
+            </div>
+            <div class="detail-box full">
+                <div class="detail-label">REJECTION REASON</div>
+                <div class="detail-value" id="detailRejectionReason">None</div>
+            </div>
+            <div class="detail-box full">
+                <div class="detail-label">OFFICER REMARKS</div>
+                <div class="detail-value" id="detailRemarks">None</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-actions" id="reviewActions">
+        <button class="success" id="acceptButton">Accept Complaint</button>
+        <button class="danger" id="showRejectButton">Reject Complaint</button>
+    </div>
+
+    <div id="rejectPanel">
+        <h3>Reject Complaint</h3>
+        <p class="muted">Provide a clear reason for rejecting this complaint.</p>
+        <textarea id="rejectionReason" maxlength="1000" placeholder="Enter rejection reason..."></textarea>
+        <textarea id="officerRemarks" maxlength="2000" placeholder="Additional officer remarks (optional)..."></textarea>
+        <div class="modal-actions">
+            <button class="danger" id="confirmRejectButton">Confirm Rejection</button>
+            <button class="secondary" id="cancelRejectButton">Cancel</button>
+        </div>
+    </div>
+
+    <div class="modal-section" id="progressSection" style="display:none">
+        <h3>Work Progress Management</h3>
+        <div class="workflow-info">
+            Add an update describing the work performed on this complaint.
+        </div>
+        <div class="detail-box" style="margin-top:12px">
+            <div class="detail-label">LATEST PROGRESS UPDATE</div>
+            <div class="detail-value" id="detailProgress">No progress update yet</div>
+            <p class="muted" id="detailProgressDate"></p>
+        </div>
+        <div id="progressPanel">
+            <label class="form-label" for="progressRemarks">Progress remarks</label>
+            <textarea id="progressRemarks" maxlength="2000"
+                placeholder="Describe the work completed so far..."></textarea>
+            <div class="modal-actions">
+                <button class="primary" id="saveProgressButton">Save Progress Update</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-section" id="resolutionSection" style="display:none">
+        <h3>Resolution Management</h3>
+        <div class="workflow-info">
+            Submit a description of the completed repair and upload an
+            after-repair photograph as evidence.
+        </div>
+        <div class="detail-grid">
+            <div class="detail-box">
+                <div class="detail-label">RESOLVED BY</div>
+                <div class="detail-value" id="detailResolvedBy">Not resolved</div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">RESOLUTION DATE</div>
+                <div class="detail-value" id="detailResolvedAt">Not resolved</div>
+            </div>
+            <div class="detail-box full">
+                <div class="detail-label">RESOLUTION REMARKS</div>
+                <div class="detail-value" id="detailResolutionRemarks">Not resolved</div>
+            </div>
+        </div>
+        <div id="resolutionPanel">
+            <label class="form-label" for="resolutionRemarks">Resolution remarks</label>
+            <textarea id="resolutionRemarks" maxlength="2000"
+                placeholder="Explain how the complaint was resolved..."></textarea>
+            <label class="form-label" for="resolutionImage">After-repair photograph</label>
+            <input type="file" id="resolutionImage" accept="image/jpeg,image/png,image/webp">
+            <img id="resolutionPreview" class="file-preview" alt="Selected resolution evidence preview">
+            <div class="modal-actions">
+                <button class="success" id="submitResolutionButton">Submit Resolution</button>
+            </div>
+        </div>
+        <div id="savedEvidence">
+            <p class="muted" id="savedEvidenceLabel"></p>
+            <img id="savedEvidencePreview" class="file-preview" alt="Saved resolution evidence">
+        </div>
+    </div>
+
+    <div id="modalMessage" class="message"></div>
+</div>
+</div>
+
+<script>
+"use strict";
+
+const API = "http://localhost:8080";
+
+let complaints = [];
+let currentComplaint = null;
+let previewObjectUrl = null;
+let savedEvidenceObjectUrl = null;
+
+const rows = document.getElementById("complaintRows");
+const searchInput = document.getElementById("search");
+const statusFilter = document.getElementById("statusFilter");
+const priorityFilter = document.getElementById("priorityFilter");
+const modal = document.getElementById("complaintModal");
+
+// API REQUEST
+async function apiRequest(url, options = {}) {
+    const headers = { ...(options.headers || {}) };
+
+    if (options.body && !(options.body instanceof FormData)) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(API + url, {
+        ...options,
+        credentials: "include",
+        headers
+    });
+
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+        ? await response.json()
+        : await response.text();
+
+    if (!response.ok) {
+        const message = typeof data === "object"
+            ? data.message || data.error
+            : data;
+        throw new Error(message || `Request failed: ${response.status}`);
+    }
+
+    return data;
+}
+
+// AUTHENTICATED IMAGE LOADING
+async function loadAuthenticatedImage(url, imageElement) {
+    imageElement.style.display = "none";
+
+    const response = await fetch(API + url, {
+        credentials: "include"
+    });
+
+    if (!response.ok) {
+        throw new Error("Could not load image evidence.");
+    }
+
+    const blob = await response.blob();
+
+    if (!blob.type.startsWith("image/")) {
+        throw new Error("The returned file is not an image.");
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
+
+    if (imageElement.id === "resolutionPreview") {
+        if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = objectUrl;
+    } else {
+        if (savedEvidenceObjectUrl) URL.revokeObjectURL(savedEvidenceObjectUrl);
+        savedEvidenceObjectUrl = objectUrl;
+    }
+
+    imageElement.src = objectUrl;
+    imageElement.style.display = "block";
+}
+
+// OFFICER PROFILE
+async function loadOfficer() {
+    const user = await apiRequest("/api/auth/me");
+
+    if (user.role !== "AUTHORITY" && user.role !== "ADMIN") {
+        throw new Error("This account is not authorised for the authority portal.");
+    }
+
+    document.getElementById("officerName").textContent =
+        user.fullName || "Government Officer";
+
+    document.getElementById("officerDepartment").textContent =
+        `${user.department || "All Departments"} | ${user.authorityLevel || "Administrator"}`;
+}
+
+// DASHBOARD STATISTICS
+async function loadStats() {
+    const stats = await apiRequest("/api/complaints/authority/stats");
+
+    document.getElementById("totalCount").textContent = stats.total ?? 0;
+    document.getElementById("pendingCount").textContent = stats.pending ?? 0;
+    document.getElementById("progressCount").textContent = stats.inProgress ?? 0;
+    document.getElementById("resolvedCount").textContent = stats.resolved ?? 0;
+}
+
+// LOAD COMPLAINTS
+async function loadComplaints() {
+    const result = await apiRequest("/api/complaints");
+
+    if (!Array.isArray(result)) {
+        throw new Error("The complaints API did not return a list.");
+    }
+
+    complaints = result;
+    renderComplaints();
+}
+
+// RENDER TABLE
+function renderComplaints() {
+    const search = searchInput.value.toLowerCase().trim();
+    const selectedStatus = statusFilter.value;
+    const selectedPriority = priorityFilter.value;
+
+    const filtered = complaints.filter(complaint => {
+        const searchable = [
+            complaint.id,
+            complaint.title,
+            complaint.category,
+            complaint.description,
+            complaint.address,
+            complaint.department
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(search) &&
+            (!selectedStatus || complaint.status === selectedStatus) &&
+            (!selectedPriority ||
+                (complaint.priority || "").toLowerCase() === selectedPriority.toLowerCase());
+    });
+
+    if (!filtered.length) {
+        rows.innerHTML = `
+            <tr><td colspan="6" class="empty">No complaints found.</td></tr>
+        `;
+        return;
+    }
+
+    rows.innerHTML = filtered.map(complaint => {
+        let statusClass = "";
+
+        if (complaint.status === "Resolved") statusClass = "resolved";
+        else if (complaint.status === "Rejected") statusClass = "rejected";
+        else if (complaint.status === "In Progress") statusClass = "progress";
+        else if (complaint.reviewDecision === "ACCEPTED") statusClass = "accepted";
+
+        return `
+            <tr>
+                <td>#${escapeHTML(complaint.id)}</td>
+                <td>
+                    <strong>${escapeHTML(complaint.title || complaint.category || "Civic Complaint")}</strong>
+                    <div class="muted">${escapeHTML(complaint.address || "")}</div>
+                </td>
+                <td>${escapeHTML(complaint.department || "Unassigned")}</td>
+                <td class="priority">${escapeHTML(complaint.priority || "Normal")}</td>
+                <td><span class="status ${statusClass}">${escapeHTML(complaint.status || "Submitted")}</span></td>
+                <td>
+                    <button class="primary small-btn"
+                        data-action="details"
+                        data-id="${escapeHTML(complaint.id)}">
+                        View Details
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// MODAL HELPERS
+function setText(id, value, fallback = "Not available") {
+    document.getElementById(id).textContent =
+        value === null || value === undefined || value === ""
+            ? fallback
+            : value;
+}
+
+function showMessage(message, success = false) {
+    const element = document.getElementById("modalMessage");
+    element.style.color = success ? "#15803d" : "#dc2626";
+    element.textContent = message;
+}
+
+function closeModal() {
+    modal.classList.remove("show");
+
+    if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+    }
+
+    if (savedEvidenceObjectUrl) {
+        URL.revokeObjectURL(savedEvidenceObjectUrl);
+        savedEvidenceObjectUrl = null;
+    }
+}
+
+// OPEN COMPLAINT DETAILS
+// IMPORTANT: use the complaint already returned by the department-filtered
+// GET /api/complaints endpoint. Do not make a second GET by ID here.
+async function openComplaintDetails(id) {
+    try {
+        const complaint = complaints.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (!complaint) {
+            throw new Error(
+                "This complaint is not present in your department's complaint list. Refresh the dashboard and try again."
+            );
+        }
+
+        currentComplaint = complaint;
+
+        setText("modalComplaintId", `Complaint #${complaint.id}`);
+        setText("detailTitle", complaint.title);
+        setText("detailCategory", complaint.category);
+        setText("detailDepartment", complaint.department);
+        setText("detailPriority", complaint.priority);
+        setText("detailDescription", complaint.description);
+        setText("detailAddress", complaint.address);
+        setText("detailLatitude", complaint.latitude);
+        setText("detailLongitude", complaint.longitude);
+        setText("detailStatus", complaint.status);
+        setText("detailDecision", complaint.reviewDecision, "PENDING");
+        setText("detailImage", complaint.imageName, "No original image filename");
+        setText("detailReviewedBy", complaint.reviewedBy, "Not reviewed");
+
+        setText(
+            "detailReviewedAt",
+            complaint.reviewedAt
+                ? new Date(complaint.reviewedAt).toLocaleString()
+                : null,
+            "Not reviewed"
+        );
+
+        setText("detailRejectionReason", complaint.rejectionReason, "None");
+        setText("detailRemarks", complaint.officerRemarks, "None");
+
+        setText("detailProgress", complaint.progressRemarks, "No progress update yet");
+
+        setText(
+            "detailProgressDate",
+            complaint.progressUpdatedAt
+                ? new Date(complaint.progressUpdatedAt).toLocaleString()
+                : null,
+            "No progress date"
+        );
+
+        setText("detailResolvedBy", complaint.resolvedBy, "Not resolved");
+
+        setText(
+            "detailResolvedAt",
+            complaint.resolvedAt
+                ? new Date(complaint.resolvedAt).toLocaleString()
+                : null,
+            "Not resolved"
+        );
+
+        setText("detailResolutionRemarks", complaint.resolutionRemarks, "Not resolved");
+
+        document.getElementById("modalMessage").textContent = "";
+        document.getElementById("rejectPanel").style.display = "none";
+        document.getElementById("progressRemarks").value = "";
+        document.getElementById("resolutionRemarks").value = "";
+        document.getElementById("resolutionImage").value = "";
+        document.getElementById("resolutionPreview").style.display = "none";
+        document.getElementById("savedEvidencePreview").style.display = "none";
+        document.getElementById("savedEvidenceLabel").textContent = "";
+
+        const decision = (complaint.reviewDecision || "PENDING").toUpperCase();
+        const status = (complaint.status || "").toLowerCase();
+        const accepted = decision === "ACCEPTED";
+        const rejected = decision === "REJECTED";
+        const resolved = status === "resolved";
+
+        document.getElementById("reviewActions").style.display =
+            (!accepted && !rejected) ? "flex" : "none";
+
+        document.getElementById("progressSection").style.display =
+            (accepted && !resolved && !rejected) ? "block" : "none";
+
+        document.getElementById("progressPanel").style.display =
+            (accepted && !resolved && !rejected) ? "block" : "none";
+
+        document.getElementById("resolutionSection").style.display =
+            (accepted && !rejected) ? "block" : "none";
+
+        document.getElementById("resolutionPanel").style.display =
+            (accepted && !resolved && !rejected && status === "in progress")
+                ? "block"
+                : "none";
+
+        // Resolution evidence still uses its authenticated backend endpoint.
+        if (complaint.resolutionImageName) {
+            document.getElementById("savedEvidenceLabel").textContent =
+                "Saved after-repair evidence:";
+
+            try {
+                await loadAuthenticatedImage(
+                    `/api/complaints/${complaint.id}/resolution-image`,
+                    document.getElementById("savedEvidencePreview")
+                );
+            } catch (imageError) {
+                document.getElementById("savedEvidenceLabel").textContent =
+                    "Resolution evidence filename: " + complaint.resolutionImageName +
+                    ". Image could not be loaded.";
+            }
+        }
+
+        modal.classList.add("show");
+
+    } catch (error) {
+        alert("Could not load complaint details: " + error.message);
+    }
+}
+
+// TABLE CLICK
+rows.addEventListener("click", event => {
+    const button = event.target.closest('[data-action="details"]');
+    if (button) openComplaintDetails(button.dataset.id);
+});
+
+// ACCEPT COMPLAINT
+document.getElementById("acceptButton").addEventListener("click", async () => {
+    if (!currentComplaint) return;
+
+    const button = document.getElementById("acceptButton");
+    button.disabled = true;
+    button.textContent = "Accepting...";
+
+    try {
+        await apiRequest(`/api/complaints/${currentComplaint.id}/accept`, {
+            method: "POST"
+        });
+
+        await refreshDashboard();
+        await openComplaintDetails(currentComplaint.id);
+        showMessage("Complaint accepted successfully.", true);
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Accept Complaint";
+    }
+});
+
+// REJECTION
+document.getElementById("showRejectButton").addEventListener("click", () => {
+    document.getElementById("rejectPanel").style.display = "block";
+});
+
+document.getElementById("cancelRejectButton").addEventListener("click", () => {
+    document.getElementById("rejectPanel").style.display = "none";
+});
+
+document.getElementById("confirmRejectButton").addEventListener("click", async () => {
+    if (!currentComplaint) return;
+
+    const reason = document.getElementById("rejectionReason").value.trim();
+    const remarks = document.getElementById("officerRemarks").value.trim();
+
+    if (!reason) {
+        alert("Please enter a rejection reason.");
+        return;
+    }
+
+    const button = document.getElementById("confirmRejectButton");
+    button.disabled = true;
+
+    try {
+        await apiRequest(`/api/complaints/${currentComplaint.id}/reject`, {
+            method: "POST",
+            body: JSON.stringify({ reason, remarks })
+        });
+
+        await refreshDashboard();
+        await openComplaintDetails(currentComplaint.id);
+        showMessage("Complaint rejected successfully.", true);
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+// SAVE WORK PROGRESS
+document.getElementById("saveProgressButton").addEventListener("click", async () => {
+    if (!currentComplaint) return;
+
+    const remarks = document.getElementById("progressRemarks").value.trim();
+
+    if (!remarks) {
+        alert("Please enter progress remarks.");
+        return;
+    }
+
+    const button = document.getElementById("saveProgressButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        await apiRequest(`/api/complaints/${currentComplaint.id}/progress`, {
+            method: "PATCH",
+            body: JSON.stringify({ remarks })
+        });
+
+        await refreshDashboard();
+        await openComplaintDetails(currentComplaint.id);
+        showMessage("Work progress updated successfully.", true);
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save Progress Update";
+    }
+});
+
+// LOCAL IMAGE PREVIEW
+document.getElementById("resolutionImage").addEventListener("change", event => {
+    const file = event.target.files[0];
+    const preview = document.getElementById("resolutionPreview");
+
+    if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+    }
+
+    preview.style.display = "none";
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Choose a JPEG, PNG or WebP image.");
+        event.target.value = "";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        alert("Image size must not exceed 10 MB.");
+        event.target.value = "";
+        return;
+    }
+
+    previewObjectUrl = URL.createObjectURL(file);
+    preview.src = previewObjectUrl;
+    preview.style.display = "block";
+});
+
+// SUBMIT RESOLUTION WITH IMAGE
+document.getElementById("submitResolutionButton").addEventListener("click", async () => {
+    if (!currentComplaint) return;
+
+    const remarks = document.getElementById("resolutionRemarks").value.trim();
+    const image = document.getElementById("resolutionImage").files[0];
+
+    if (!remarks) {
+        alert("Please enter resolution remarks.");
+        return;
+    }
+
+    if (!image) {
+        alert("Please select an after-repair photograph.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("remarks", remarks);
+    formData.append("image", image);
+
+    const button = document.getElementById("submitResolutionButton");
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        await apiRequest(`/api/complaints/${currentComplaint.id}/resolve`, {
+            method: "POST",
+            body: formData
+        });
+
+        await refreshDashboard();
+        await openComplaintDetails(currentComplaint.id);
+        showMessage("Complaint resolved and evidence uploaded successfully.", true);
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Resolution";
+    }
+});
+
+// REFRESH DASHBOARD
+async function refreshDashboard() {
+    await Promise.all([
+        loadStats(),
+        loadComplaints()
+    ]);
+}
+
+// SEARCH AND FILTER
+searchInput.addEventListener("input", renderComplaints);
+statusFilter.addEventListener("change", renderComplaints);
+priorityFilter.addEventListener("change", renderComplaints);
+
+// CLOSE MODAL
+document.getElementById("closeModal").addEventListener("click", closeModal);
+
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal.classList.contains("show")) {
+        closeModal();
+    }
+});
+
+// LOGOUT
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    try {
+        await apiRequest("/api/auth/logout", { method: "POST" });
+    } catch (error) {
+        console.error("Logout request failed:", error);
+    } finally {
+        window.location.href = "authority-login.html";
+    }
+});
+
+// START DASHBOARD
+async function startDashboard() {
+    try {
+        await loadOfficer();
+        await refreshDashboard();
+    } catch (error) {
+        console.error("Dashboard error:", error);
+        alert(error.message);
+        window.location.href = "authority-login.html";
+    }
+}
+
+startDashboard();
+</script>
+</body>
+</html>
