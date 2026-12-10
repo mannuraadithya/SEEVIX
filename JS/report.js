@@ -626,6 +626,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const longitudeValue =
             document.getElementById("longitude").value;
 
+            if (!latitudeValue || !longitudeValue) {
+    showToast("Please capture your GPS location before submitting.");
+    document.getElementById("locationMessage").textContent =
+        "Click Use My Current Location and allow location access.";
+    return;
+}
+
 
         // VALIDATION
 
@@ -709,7 +716,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const savedComplaint = responseData;
 
             document.getElementById("ticketId").textContent =
-                savedComplaint.id;
+                savedComplaint.complaintId
 
             successOverlay.classList.remove("hidden");
 

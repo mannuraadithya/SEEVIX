@@ -229,7 +229,13 @@ public class ComplaintController {
    // CITIZEN PERSONAL DASHBOARD
 @GetMapping("/my")
 public ResponseEntity<?> getMyComplaints(
-        Authentication authentication) {
+        Authentication authentication) { System.out.println("========== MAP API DEBUG ==========");
+System.out.println("Authentication: " + authentication);
+System.out.println("Principal: " +
+    (authentication == null ? "NULL" : authentication.getPrincipal()));
+System.out.println("Authorities: " +
+    (authentication == null ? "NULL" : authentication.getAuthorities()));
+System.out.println("===================================");
 
     User user = getLoggedInUser(authentication);
 
@@ -287,6 +293,47 @@ public ResponseEntity<?> getMyComplaints(
 
     return ResponseEntity.ok(dashboard);
 }
+
+
+// =========================================
+// PUBLIC ISSUES MAP
+// Shows complaint locations without personal data
+// =========================================
+
+public record PublicMapComplaint(
+    Long id,
+    String title,
+    String category,
+    String address,
+    String department,
+    String status,
+    Double latitude,
+    Double longitude
+) {}
+
+@GetMapping("/public-map")
+public ResponseEntity<?> getPublicMapComplaints() {
+
+    List<PublicMapComplaint> complaints =
+        complaintRepository.findAll()
+            .stream()
+            .filter(c -> c.getLatitude() != null &&
+                         c.getLongitude() != null)
+            .map(c -> new PublicMapComplaint(
+                c.getId(),
+                c.getTitle(),
+                c.getCategory(),
+                c.getAddress(),
+                c.getDepartment(),
+                c.getStatus(),
+                c.getLatitude(),
+                c.getLongitude()
+            ))
+            .toList();
+
+    return ResponseEntity.ok(complaints);
+}
+
 
     // =========================================
     // GET ALL COMPLAINTS

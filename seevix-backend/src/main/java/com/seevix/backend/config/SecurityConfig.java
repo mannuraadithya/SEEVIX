@@ -96,11 +96,12 @@ public class SecurityConfig {
                     "/error"
                 ).permitAll()
 
-                // Public complaint tracking by Complaint ID.
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/complaints/public-track/**"
-                ).permitAll()
+                // Public complaint tracking and public map.
+.requestMatchers(
+    HttpMethod.GET,
+    "/api/complaints/public-track/**",
+    "/api/complaints/public-map"
+).permitAll()
 
                 // ADMIN-only endpoints.
                 .requestMatchers(

@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     lucide.createIcons();
 
-    const API_URL = "http://localhost:8080/api/complaints";
+    const API_URL = "http://localhost:8080/api/complaints/public-map";
 
     // Initialise Leaflet map
     const map = L.map("map").setView([20.5937, 78.9629], 5);
@@ -28,7 +28,13 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             refreshButton.innerHTML = "Loading...";
 
-            const response = await fetch(API_URL);
+            const response = await fetch(API_URL, {
+    method: "GET",
+    credentials: "include",
+    headers: {
+        "Accept": "application/json"
+    }
+});
 
             if (!response.ok) {
                 throw new Error("Server error: " + response.status);
